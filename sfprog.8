@@ -1,0 +1,46 @@
+.TH SFPROG 8 "December 2026" "sfprog 0.1.0" "System Administration"
+.SH NAME
+sfprog \- read, decode, back up and program SFP/SFP+ module EEPROMs
+.SH SYNOPSIS
+.B sfprog
+[\fB\-i\fR \fIiface\fR | \fB\-b\fR \fIbus\fR | \fB\-\-image\fR \fIdir\fR]
+.I command
+[\fIoptions\fR]
+.SH DESCRIPTION
+.B sfprog
+accesses SFF-8472 transceiver EEPROMs (A0h at I2C address 0x50, A2h at 0x51) through
+i2c-dev, or read-only through the ethtool module EEPROM interface.
+.SH COMMANDS
+.TP
+.B list \fR[\-\-scan]
+List device-tree SFP cages, their interface, i2c bus and module.
+.TP
+.B info \fR[\fIa0\fR [\fIa2\fR]]
+Decode the module, or image files.
+.TP
+.B dump \fR[\fIdir\fR] [\-\-store \fIroot\fR] [\-\-force]
+Save a0.bin, a2.bin and info.txt.
+.TP
+.B read \fR[\-\-a2] [\-s \fIoff\fR] [\-n \fIlen\fR] [\-o \fIfile\fR|\-]
+Raw read.
+.TP
+.B write \fIfile\fR [\-\-a2] [\-s \fIoff\fR] [\-n \fIlen\fR] [\-\-password \fIhex\fR] [\-\-table \fIn\fR] [\-\-chunk \fIn\fR] [\-\-delay \fIms\fR] [\-\-dry\-run] [\-\-no\-backup] [\-\-backup\-dir \fIdir\fR]
+Write differing bytes from an image, after a backup and confirmation, then verify.
+Default range: A0h 0-255, A2h 0-119.
+.TP
+.B unlock \-\-password \fIhex\fR
+Write a 4-byte password to A2h 123-126.
+.TP
+.B edit \fIin\fR [\-o \fIout\fR] [\-\-vendor \fIs\fR] [\-\-pn \fIs\fR] [\-\-rev \fIs\fR] [\-\-sn \fIs\fR] [\-\-date \fIs\fR] [\-\-oui \fIxx:xx:xx\fR] [\-\-no\-fix]
+Edit an A0h image and recompute checksums.
+.TP
+.B checksum \fIfile\fR [\-\-fix]
+Verify or fix CC_BASE and CC_EXT.
+.TP
+.B diff \fIa b\fR [\-\-a2]
+Byte diff annotated with field names.
+.SH EXIT STATUS
+0 success, 1 error (or differences/bad checksum for diff/checksum), 2 usage, 3 write did not verify.
+.SH SEE ALSO
+.BR ethtool (8),
+.BR i2cdetect (8)
